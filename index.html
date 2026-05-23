@@ -1,0 +1,504 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#0f3460;--red:#e94560;--light:#a0b4cc;--bg:#0b0f1e;--card:#111827;--border:#1e2d45;
+  --grad1:linear-gradient(135deg,#0b0f1e 0%,#0f1f3d 100%);
+  --grad2:linear-gradient(135deg,#e94560 0%,#c0392b 100%);
+  --grad3:linear-gradient(135deg,#0f3460 0%,#1a4a8a 100%);
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:#fff;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+
+/* ── TOPBAR ── */
+.topbar{background:rgba(11,15,30,.95);padding:10px 24px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);backdrop-filter:blur(10px);flex-shrink:0;z-index:20}
+.tb-left{display:flex;align-items:center;gap:10px}
+.tb-logo{width:28px;height:28px;background:var(--grad2);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
+.tb-title{font-size:12px;color:var(--light);font-weight:500}
+.tb-nav{display:flex;align-items:center;gap:6px}
+.btn{background:var(--border);border:none;color:#fff;padding:7px 16px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600;font-family:'Inter',sans-serif;transition:all .2s;display:flex;align-items:center;gap:6px}
+.btn:hover:not(:disabled){background:var(--red);transform:translateY(-1px)}
+.btn:disabled{opacity:.3;cursor:not-allowed}
+.counter{font-size:12px;font-weight:700;color:var(--red);background:rgba(233,69,96,.1);border:1px solid rgba(233,69,96,.3);padding:5px 14px;border-radius:8px;min-width:54px;text-align:center}
+
+/* ── PROGRESS ── */
+.progress{height:2px;background:var(--border);flex-shrink:0}
+.pf{height:2px;background:var(--grad2);transition:width .4s cubic-bezier(.4,0,.2,1)}
+
+/* ── STAGE ── */
+.stage{flex:1;overflow:hidden;position:relative}
+.slide{position:absolute;inset:0;display:none;opacity:0;transform:translateX(40px);transition:all .4s cubic-bezier(.4,0,.2,1)}
+.slide.active{display:flex;opacity:1;transform:translateX(0)}
+.slide.out{display:flex;opacity:0;transform:translateX(-40px)}
+
+/* ── LAYOUTS ── */
+.l-center{flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 60px;background:var(--grad1)}
+.l-split{display:grid;grid-template-columns:1fr 1fr;height:100%}
+.l-content{flex-direction:column;justify-content:center;padding:44px 64px;background:var(--grad1)}
+.l-full{flex-direction:column;justify-content:center;padding:44px 64px;background:var(--grad1)}
+
+/* ── PORTADA ── */
+.cover-icon{width:80px;height:80px;background:var(--grad2);border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;margin:0 auto 28px;box-shadow:0 20px 60px rgba(233,69,96,.4)}
+.cover-eyebrow{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:3px;color:var(--red);margin-bottom:14px}
+.cover-title{font-size:32px;font-weight:800;line-height:1.2;margin-bottom:14px;background:linear-gradient(135deg,#fff 0%,var(--light) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;max-width:600px}
+.cover-sub{font-size:14px;color:var(--light);font-weight:400;max-width:480px;line-height:1.7;margin-bottom:28px}
+.cover-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.chip{background:rgba(15,52,96,.6);border:1px solid var(--border);color:var(--light);font-size:11px;font-weight:500;padding:5px 14px;border-radius:20px}
+.chip.red{background:rgba(233,69,96,.15);border-color:rgba(233,69,96,.4);color:#e94560}
+
+/* ── PANEL IZQUIERDO (split) ── */
+.panel-left{background:var(--grad3);display:flex;flex-direction:column;justify-content:center;padding:50px 44px;position:relative;overflow:hidden}
+.panel-left::after{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;background:rgba(255,255,255,.03);border-radius:50%}
+.panel-left::before{content:'';position:absolute;bottom:-60px;left:-20px;width:160px;height:160px;background:rgba(233,69,96,.06);border-radius:50%}
+.panel-right{background:var(--card);display:flex;flex-direction:column;justify-content:center;padding:44px 40px;border-left:1px solid var(--border)}
+
+/* ── TIPOGRAFÍA ── */
+.eyebrow{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:2.5px;color:var(--red);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.eyebrow::before{content:'';width:20px;height:2px;background:var(--red);flex-shrink:0}
+.stitle{font-size:26px;font-weight:800;line-height:1.25;margin-bottom:8px}
+.slead{font-size:13px;color:var(--light);line-height:1.7;margin-bottom:18px}
+.who{display:inline-flex;align-items:center;gap:6px;background:rgba(233,69,96,.15);border:1px solid rgba(233,69,96,.4);color:var(--red);font-size:10px;font-weight:700;padding:4px 12px;border-radius:20px;margin-bottom:14px;text-transform:uppercase;letter-spacing:.5px}
+
+/* ── ECUACIONES ── */
+.eq{background:rgba(15,52,96,.4);border:1px solid var(--border);border-left:3px solid var(--red);padding:12px 18px;border-radius:0 10px 10px 0;margin:8px 0;font-family:'JetBrains Mono',monospace}
+.eq.gold{border-left-color:#f0c040}
+.eq.green{border-left-color:#4ade80}
+.eq.blue{border-left-color:#60a5fa}
+.eq-label{font-family:'Inter',sans-serif;font-size:9px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px}
+.eq.gold .eq-label{color:#f0c040}
+.eq.green .eq-label{color:#4ade80}
+.eq.blue .eq-label{color:#60a5fa}
+.eq-text{font-size:15px;font-weight:600;color:#fff}
+.eq-sm .eq-text{font-size:13px}
+
+/* ── CARDS ── */
+.cards{display:grid;gap:10px;margin-top:4px}
+.cards.c2{grid-template-columns:1fr 1fr}
+.cards.c3{grid-template-columns:repeat(3,1fr)}
+.card{background:rgba(15,52,96,.3);border:1px solid var(--border);border-radius:12px;padding:14px 16px;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--grad2)}
+.card.active-card{background:rgba(233,69,96,.08);border-color:rgba(233,69,96,.4)}
+.card.active-card::before{background:var(--grad2)}
+.card.blue-card{background:rgba(15,52,96,.5);border-color:rgba(96,165,250,.3)}
+.card.blue-card::before{background:var(--grad3)}
+.card h4{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--red);margin-bottom:7px}
+.card.blue-card h4{color:#60a5fa}
+.card p,.card .cp{font-size:12.5px;color:#cbd5e1;line-height:1.6}
+.card .big-val{font-size:28px;font-weight:800;color:#fff;margin-bottom:2px}
+.card.active-card .big-val{color:var(--red)}
+.card .small-val{font-size:11px;color:var(--light)}
+
+/* ── SERVIDOR CARD ── */
+.srv-card{background:rgba(15,52,96,.3);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center;position:relative;overflow:hidden}
+.srv-card.best{background:rgba(233,69,96,.1);border-color:rgba(233,69,96,.5)}
+.srv-card .srv-icon{font-size:22px;margin-bottom:6px}
+.srv-card .srv-name{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--light);margin-bottom:4px}
+.srv-card .srv-val{font-size:20px;font-weight:800;color:#fff}
+.srv-card.best .srv-val{color:var(--red)}
+.srv-card .srv-k{font-size:11px;color:var(--light);margin-bottom:8px}
+.bar-bg{height:6px;background:rgba(255,255,255,.1);border-radius:3px;margin:6px 0}
+.bar-fill{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--red),#ff7c95);transition:width 1s ease}
+.srv-tag{font-size:9px;font-weight:700;color:var(--light);text-transform:uppercase;letter-spacing:.5px}
+.srv-card.best .srv-tag{color:var(--red)}
+
+/* ── STEPS ── */
+.steps{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.step{display:flex;gap:12px;align-items:flex-start}
+.step-n{min-width:28px;height:28px;background:var(--grad2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;box-shadow:0 4px 12px rgba(233,69,96,.3)}
+.step-text{font-size:13px;color:#cbd5e1;line-height:1.6;padding-top:4px}
+.step-text strong{color:#fff}
+
+/* ── LAMBDA GRANDE ── */
+.lambda-big{font-family:'JetBrains Mono',monospace;font-size:52px;font-weight:700;text-align:center;margin:12px 0;background:var(--grad2);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 30px rgba(233,69,96,.5))}
+
+/* ── RESULTADO BANNER ── */
+.result-banner{background:var(--grad2);border-radius:14px;padding:18px 24px;text-align:center;margin-top:14px;box-shadow:0 10px 40px rgba(233,69,96,.3)}
+.rb-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:2px;opacity:.8;margin-bottom:6px}
+.rb-val{font-size:26px;font-weight:800}
+
+/* ── COMPARE ── */
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.cmp{background:rgba(15,52,96,.3);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center}
+.cmp.win{background:rgba(233,69,96,.1);border-color:rgba(233,69,96,.5)}
+.cmp .cl{font-size:10px;color:var(--light);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.cmp .cv{font-size:26px;font-weight:800;color:#fff}
+.cmp.win .cv{color:var(--red)}
+.cmp .cs{font-size:11px;color:var(--light);margin-top:3px}
+.cmp.win .cs{color:var(--red);font-weight:700}
+
+/* ── METRICS ROW ── */
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.met{background:rgba(15,52,96,.3);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center}
+.met .ml{font-size:9px;color:var(--light);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.met .mv{font-size:20px;font-weight:800;color:var(--red)}
+.met .mu{font-size:10px;color:var(--light)}
+
+/* ── CONCLUSIONES ── */
+.concl{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;background:rgba(15,52,96,.25);border:1px solid var(--border);border-radius:10px;margin-bottom:8px}
+.concl-n{min-width:28px;height:28px;background:var(--grad3);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;border:1px solid rgba(96,165,250,.3)}
+.concl-text{font-size:12.5px;color:#cbd5e1;line-height:1.6;padding-top:3px}
+.concl-text strong{color:#fff}
+
+/* ── TAGS ROW ── */
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.tag{background:rgba(15,52,96,.5);border:1px solid var(--border);color:var(--light);font-size:10px;font-weight:500;padding:4px 12px;border-radius:20px}
+
+/* ── DECORACIÓN ── */
+.decor-circle{position:absolute;border-radius:50%;pointer-events:none}
+
+/* ── VERIFY BOX ── */
+.verify{background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.3);border-radius:10px;padding:12px 16px;font-family:'JetBrains Mono',monospace;font-size:14px;color:#4ade80;font-weight:600;text-align:center;margin-top:8px}
+
+/* ── NUMBER HIGHLIGHT ── */
+.hl-red{color:var(--red);font-weight:700}
+.hl-gold{color:#f0c040;font-weight:700}
+.hl-green{color:#4ade80;font-weight:700}
+
+/* ── SLIDE NUMBER ── */
+.slide-num{position:absolute;bottom:18px;right:24px;font-size:11px;color:rgba(255,255,255,.2);font-weight:600}
+
+/* ── GRID DECORATIVO FONDO ── */
+.bg-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
+</style>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="tb-left">
+    <div class="tb-logo">∑</div>
+    <span class="tb-title">Multiplicadores de Lagrange · Ingeniería de Sistemas · 2026</span>
+  </div>
+  <div class="tb-nav">
+    <button class="btn" onclick="prev()" id="btnP" disabled>◀ Ant.</button>
+    <span class="counter" id="cnt">1 / 12</span>
+    <button class="btn" onclick="next()" id="btnN">Sig. ▶</button>
+  </div>
+</div>
+<div class="progress"><div class="pf" id="pf" style="width:8.33%"></div></div>
+
+<!-- STAGE -->
+<div class="stage" id="stage">
+
+<!-- ══ 1. PORTADA ══ -->
+<div class="slide active l-center" style="position:relative;overflow:hidden">
+  <div class="bg-grid"></div>
+  <div class="decor-circle" style="width:400px;height:400px;background:radial-gradient(circle,rgba(233,69,96,.12),transparent 70%);top:-100px;right:-100px"></div>
+  <div class="decor-circle" style="width:300px;height:300px;background:radial-gradient(circle,rgba(15,52,96,.5),transparent 70%);bottom:-80px;left:-60px"></div>
+  <div class="cover-icon">∑</div>
+  <div class="cover-eyebrow">Proyecto · Cálculo Multivariable</div>
+  <div class="cover-title">Optimización del Balanceo de Carga en Servidores Distribuidos</div>
+  <div class="cover-sub">Aplicación del Método de los Multiplicadores de Lagrange en un entorno de Data Center · Ingeniería de Sistemas</div>
+  <div class="cover-chips">
+    <span class="chip red">Diego Alejandro Aguilar </span>
+    
+    <span class="chip">2026</span>
+    <span class="chip">Ing. Sistemas</span>
+  </div>
+  <div class="slide-num">1 / 12</div>
+</div>
+
+<!-- ══ 2. CONTEXTO ══ -->
+<div class="slide l-split">
+  <div class="panel-left">
+    <div class="bg-grid" style="opacity:.3"></div>
+    <div class="who">🎙 Diego Alejandro Aguilar </div>
+    <div class="eyebrow">Sección 1</div>
+    <div class="stitle" style="font-size:30px">¿Cuál es el problema?</div>
+    <div class="slead">Un data center con 3 servidores debe distribuir 120 tareas/s al menor costo operativo posible.</div>
+    <div class="tags">
+      <span class="chip red">AWS / GCP</span>
+      <span class="chip">Balanceo NGINX</span>
+      <span class="chip">Kubernetes</span>
+      <span class="chip">CDN</span>
+    </div>
+  </div>
+  <div class="panel-right">
+    <div class="cards c2" style="margin-bottom:12px">
+      <div class="card">
+        <h4>🏢 La situación</h4>
+        <div class="cp">3 servidores con <strong style="color:#fff">diferente eficiencia</strong>. Cada segundo llegan <strong style="color:#fff">120 tareas</strong> de los usuarios.</div>
+      </div>
+      <div class="card active-card">
+        <h4>🎯 El objetivo</h4>
+        <div class="cp">Asignar tareas a cada servidor para que el <strong style="color:#fff">costo total sea mínimo</strong> y toda la demanda quede atendida.</div>
+      </div>
+    </div>
+    <div class="card blue-card">
+      <h4>🔗 Aplicaciones reales</h4>
+      <div class="cp">Este problema es la base de sistemas como <strong style="color:#fff">balanceadores de carga</strong>, <strong style="color:#fff">orquestadores de contenedores</strong> y plataformas de <strong style="color:#fff">computación en la nube</strong>.</div>
+    </div>
+  </div>
+  <div class="slide-num">2 / 12</div>
+</div>
+
+<!-- ══ 3. VARIABLES Y COSTO ══ -->
+<div class="slide l-full" style="position:relative;overflow:hidden">
+  <div class="bg-grid" style="opacity:.4"></div>
+  <div class="who">🎙 Diego Alejandro Aguilar </div>
+  <div class="eyebrow">Sección 2 · Formulación Matemática</div>
+  <div class="stitle">Variables y Modelo de Costo</div>
+  <div class="slead">Cada servidor tiene un costo cuadrático C = k·x² que crece de forma no lineal con la carga.</div>
+  <div class="eq" style="margin-bottom:14px">
+    <div class="eq-label">Variables de decisión</div>
+    <div class="eq-text">x₁, x₂, x₃ = tareas/s asignadas a S₁, S₂, S₃ &nbsp;|&nbsp; xᵢ > 0</div>
+  </div>
+  <div class="cards c3">
+    <div class="srv-card">
+      <div class="srv-icon">🖥</div>
+      <div class="srv-name">Servidor S₁</div>
+      <div class="srv-val">k = 2</div>
+      <div class="srv-k" style="font-family:'JetBrains Mono',monospace;font-size:13px">C₁ = 2x₁²</div>
+      <div class="srv-tag">Eficiencia media</div>
+    </div>
+    <div class="srv-card">
+      <div class="srv-icon">💻</div>
+      <div class="srv-name">Servidor S₂</div>
+      <div class="srv-val">k = 3</div>
+      <div class="srv-k" style="font-family:'JetBrains Mono',monospace;font-size:13px">C₂ = 3x₂²</div>
+      <div class="srv-tag">Menor eficiencia</div>
+    </div>
+    <div class="srv-card best">
+      <div class="srv-icon">⚡</div>
+      <div class="srv-name">Servidor S₃ ★</div>
+      <div class="srv-val">k = 1</div>
+      <div class="srv-k" style="font-family:'JetBrains Mono',monospace;font-size:13px">C₃ = x₃²</div>
+      <div class="srv-tag">Mayor eficiencia</div>
+    </div>
+  </div>
+  <div class="slide-num">3 / 12</div>
+</div>
+
+<!-- ══ 4. FUNCIÓN OBJETIVO ══ -->
+<div class="slide l-split">
+  <div class="panel-left">
+    <div class="bg-grid" style="opacity:.3"></div>
+    <div class="who">🎙 Diego Alejandro Aguilar </div>
+    <div class="eyebrow">Sección 2 · Formulación Matemática</div>
+    <div class="stitle" style="font-size:28px">Función Objetivo y Restricción</div>
+    <div class="slead">Minimizar el costo total sujeto a que toda la demanda sea atendida.</div>
+    <div class="card" style="margin-top:8px">
+      <h4>Tipo de problema</h4>
+      <div class="cp"><span class="hl-red">Función cuadrática</span> + restricción <span class="hl-gold">lineal de igualdad</span> → escenario ideal para <strong style="color:#fff">Multiplicadores de Lagrange.</strong></div>
+    </div>
+  </div>
+  <div class="panel-right" style="gap:0">
+    <div class="eq" style="margin-top:0">
+      <div class="eq-label">Función objetivo — MINIMIZAR</div>
+      <div class="eq-text">min f(x₁,x₂,x₃) =</div>
+      <div class="eq-text" style="font-size:18px;color:var(--red)">2x₁² + 3x₂² + x₃²</div>
+    </div>
+    <div class="eq gold" style="margin-top:12px">
+      <div class="eq-label">Restricción de igualdad</div>
+      <div class="eq-text">g(x₁,x₂,x₃) =</div>
+      <div class="eq-text" style="font-size:18px;color:#f0c040">x₁ + x₂ + x₃ − 120 = 0</div>
+    </div>
+    <div style="margin-top:14px;padding:12px 16px;background:rgba(233,69,96,.07);border-radius:10px;border:1px dashed rgba(233,69,96,.3);font-size:12px;color:var(--light);text-align:center">
+      Toda la demanda de <strong style="color:#fff">120 tareas/s</strong> debe ser cubierta en su totalidad
+    </div>
+  </div>
+  <div class="slide-num">4 / 12</div>
+</div>
+
+<!-- ══ 5. TEORÍA LAGRANGE ══ -->
+<div class="slide l-split">
+  <div class="panel-left">
+    <div class="bg-grid" style="opacity:.3"></div>
+    <div class="who">🎙 Diego Alejandro Aguilar </div>
+    <div class="eyebrow">Sección 3 · Método de Lagrange</div>
+    <div class="stitle" style="font-size:28px">Fundamento Teórico</div>
+    <div class="slead">En el punto óptimo, los gradientes de f y g son paralelos: uno es múltiplo escalar del otro.</div>
+    <div class="card" style="margin-top:8px">
+      <h4>¿Qué es λ (lambda)?</h4>
+      <div class="cp">El <span class="hl-red">multiplicador de Lagrange</span>: un escalar con <strong style="color:#fff">interpretación económica directa</strong> que cuantifica la sensibilidad del óptimo respecto a la restricción.</div>
+    </div>
+  </div>
+  <div class="panel-right">
+    <div class="eq" style="margin-bottom:14px">
+      <div class="eq-label">Condición necesaria de optimalidad</div>
+      <div class="eq-text" style="font-size:20px">∇f = λ · ∇g</div>
+    </div>
+    <div class="eq blue">
+      <div class="eq-label">Función Lagrangiana ℒ</div>
+      <div class="eq-text" style="font-size:13.5px">ℒ(x₁,x₂,x₃,λ) = f − λ·g</div>
+    </div>
+    <div class="eq blue eq-sm" style="margin-top:6px">
+      <div class="eq-text">ℒ = 2x₁²+3x₂²+x₃² − λ(x₁+x₂+x₃−120)</div>
+    </div>
+    <div style="margin-top:12px;padding:10px 14px;background:rgba(96,165,250,.07);border-radius:10px;border:1px solid rgba(96,165,250,.2);font-size:12px;color:#93c5fd;text-align:center">
+      La Lagrangiana combina <strong style="color:#fff">función objetivo + restricción</strong> en una sola expresión
+    </div>
+  </div>
+  <div class="slide-num">5 / 12</div>
+</div>
+
+<!-- ══ 6. DERIVADAS ══ -->
+<div class="slide l-full" style="position:relative;overflow:hidden">
+  <div class="bg-grid" style="opacity:.4"></div>
+  <div class="who">🎙 Diego Alejandro Aguilar </div>
+  <div class="eyebrow">Sección 3 · Método de Lagrange</div>
+  <div class="stitle">Sistema de Condiciones Necesarias</div>
+  <div class="slead" style="margin-bottom:10px">Se igualan a cero las 4 derivadas parciales del Lagrangiano.</div>
+  <div class="cards c2" style="gap:8px">
+    <div class="eq eq-sm"><div class="eq-label">∂ℒ/∂x₁ = 0</div><div class="eq-text">4x₁ − λ = 0 &nbsp;→&nbsp; <span class="hl-red">x₁ = λ/4</span></div></div>
+    <div class="eq eq-sm"><div class="eq-label">∂ℒ/∂x₂ = 0</div><div class="eq-text">6x₂ − λ = 0 &nbsp;→&nbsp; <span class="hl-red">x₂ = λ/6</span></div></div>
+    <div class="eq eq-sm"><div class="eq-label">∂ℒ/∂x₃ = 0</div><div class="eq-text">2x₃ − λ = 0 &nbsp;→&nbsp; <span class="hl-red">x₃ = λ/2</span></div></div>
+    <div class="eq gold eq-sm"><div class="eq-label">∂ℒ/∂λ = 0 — Recupera la restricción</div><div class="eq-text"><span class="hl-gold">x₁ + x₂ + x₃ = 120</span></div></div>
+  </div>
+  <div style="margin-top:10px;padding:10px 16px;background:rgba(233,69,96,.07);border-radius:10px;border:1px dashed rgba(233,69,96,.3);font-size:12px;color:var(--light);text-align:center">
+    Las tres cargas quedan expresadas en función de <strong style="color:var(--red)">λ</strong> · Solo falta encontrar su valor
+  </div>
+  <div class="slide-num">6 / 12</div>
+</div>
+
+<!-- ══ 7. RESOLVER λ ══ -->
+<div class="slide l-split">
+  <div class="panel-left">
+    <div class="bg-grid" style="opacity:.3"></div>
+    <div class="who">🎙Diego Alejandro Aguilar </div>
+    <div class="eyebrow">Sección 3 · Resolución</div>
+    <div class="stitle" style="font-size:26px">Encontrar el valor de λ</div>
+    <div class="slead">Se sustituyen x₁, x₂, x₃ en la restricción y se despeja λ.</div>
+    <div class="lambda-big">λ = 1440/11</div>
+    <div style="text-align:center;font-size:18px;color:var(--light);font-family:'JetBrains Mono',monospace">≈ <strong style="color:#fff">130.91</strong></div>
+  </div>
+  <div class="panel-right">
+    <div class="eq eq-sm"><div class="eq-label">Sustitución en la restricción</div><div class="eq-text">λ/4 + λ/6 + λ/2 = 120</div></div>
+    <div class="eq blue eq-sm" style="margin-top:6px"><div class="eq-label">MCM = 12 — Homogeneización</div><div class="eq-text">3λ/12 + 2λ/12 + 6λ/12 = 120</div></div>
+    <div class="eq blue eq-sm" style="margin-top:6px"><div class="eq-label">Simplificación</div><div class="eq-text">11λ/12 = 120</div></div>
+    <div class="eq" style="margin-top:6px"><div class="eq-label">Despeje de λ</div><div class="eq-text" style="font-size:17px;color:var(--red)">λ = 120×12/11 = 1440/11 ≈ 130.91</div></div>
+  </div>
+  <div class="slide-num">7 / 12</div>
+</div>
+
+<!-- ══ 8. VALORES ÓPTIMOS ══ -->
+<div class="slide l-full" style="position:relative;overflow:hidden">
+  <div class="bg-grid" style="opacity:.4"></div>
+  <div class="who">🎙 Diego Alejandro Aguilar </div>
+  <div class="eyebrow">Sección 3 · Valores Óptimos</div>
+  <div class="stitle">Asignación Óptima de Carga</div>
+  <div class="slead" style="margin-bottom:10px">Con λ = 1440/11 ≈ 130.91, se calculan las cargas óptimas.</div>
+  <div class="cards c3" style="margin-bottom:8px">
+    <div class="eq eq-sm"><div class="eq-label">Servidor S₁</div><div class="eq-text">x₁* = λ/4 = 360/11 ≈ <span class="hl-red">32.73 t/s</span></div></div>
+    <div class="eq eq-sm"><div class="eq-label">Servidor S₂</div><div class="eq-text">x₂* = λ/6 = 240/11 ≈ <span class="hl-red">21.82 t/s</span></div></div>
+    <div class="eq eq-sm"><div class="eq-label">Servidor S₃</div><div class="eq-text">x₃* = λ/2 = 720/11 ≈ <span class="hl-red">65.45 t/s</span></div></div>
+  </div>
+  <div class="verify">✓ 360/11 + 240/11 + 720/11 = 1320/11 = 120 ✓ Restricción verificada</div>
+  <div class="slide-num">8 / 12</div>
+</div>
+
+<!-- ══ 9. DISTRIBUCIÓN ══ -->
+<div class="slide l-split">
+  <div class="panel-left">
+    <div class="bg-grid" style="opacity:.3"></div>
+    <div class="who">🎙 Diego Alejandro Aguilar </div>
+    <div class="eyebrow">Sección 4 · Análisis de Resultados</div>
+    <div class="stitle" style="font-size:26px">Distribución Óptima</div>
+    <div class="slead">El método asigna más trabajo al servidor más eficiente, no de forma igualitaria.</div>
+    <div class="result-banner">
+      <div class="rb-label">Costo mínimo total</div>
+      <div class="rb-val">f* ≈ 7855.37 unidades</div>
+    </div>
+  </div>
+  <div class="panel-right">
+    <div class="cards c3" style="margin-bottom:0">
+      <div class="srv-card">
+        <div class="srv-icon">🖥</div>
+        <div class="srv-name">S₁ — k=2</div>
+        <div class="srv-val">32.73</div>
+        <div class="srv-k">tareas/s</div>
+        <div class="bar-bg"><div class="bar-fill" style="width:27%"></div></div>
+        <div class="srv-tag">27.27%</div>
+      </div>
+      <div class="srv-card">
+        <div class="srv-icon">💻</div>
+        <div class="srv-name">S₂ — k=3</div>
+        <div class="srv-val">21.82</div>
+        <div class="srv-k">tareas/s</div>
+        <div class="bar-bg"><div class="bar-fill" style="width:18%"></div></div>
+        <div class="srv-tag">18.18%</div>
+      </div>
+      <div class="srv-card best">
+        <div class="srv-icon">⚡</div>
+        <div class="srv-name">S₃ — k=1 ★</div>
+        <div class="srv-val">65.45</div>
+        <div class="srv-k">tareas/s</div>
+        <div class="bar-bg"><div class="bar-fill" style="width:55%"></div></div>
+        <div class="srv-tag">54.55% ★</div>
+      </div>
+    </div>
+    <div style="margin-top:12px;padding:10px 14px;background:rgba(233,69,96,.07);border-radius:10px;font-size:12px;color:var(--light);text-align:center;border:1px solid rgba(233,69,96,.2)">
+      La carga es <strong style="color:#fff">proporcional a la eficiencia</strong>, no equitativa
+    </div>
+  </div>
+  <div class="slide-num">9 / 12</div>
+</div>
+
+<!-- ══ 10. COMPARACIÓN ══ -->
+<div class="slide l-full" style="position:relative;overflow:hidden">
+  <div class="bg-grid" style="opacity:.4"></div>
+  <div class="who">🎙 Diego Alejandro Aguilar </div>
+  <div class="eyebrow">Sección 4 · Comparación</div>
+  <div class="stitle">¿Cuánto ahorra el método?</div>
+  <div class="slead" style="margin-bottom:10px">Comparación vs. distribución uniforme (x₁=x₂=x₃=40 tareas/s)</div>
+  <div class="eq eq-sm" style="margin-bottom:10px"><div class="eq-label">Distribución uniforme</div><div class="eq-text">f(40,40,40) = 2(1600) + 3(1600) + (1600) = 3200+4800+1600 = <span class="hl-gold">9600</span></div></div>
+  <div class="compare-grid">
+    <div class="cmp"><div class="cl">Distribución uniforme</div><div class="cv">9600</div><div class="cs">unidades de costo</div></div>
+    <div class="cmp win"><div class="cl">Solución óptima — Lagrange ★</div><div class="cv">7855.37</div><div class="cs">AHORRO: 18.17% · 1744.63 unidades</div></div>
+  </div>
+  <div class="metrics">
+    <div class="met"><div class="ml">Ahorro</div><div class="mv">18.17%</div><div class="mu">vs distribución uniforme</div></div>
+    <div class="met"><div class="ml">λ marginal</div><div class="mv">130.91</div><div class="mu">costo por tarea adicional</div></div>
+    <div class="met"><div class="ml">Reducción absoluta</div><div class="mv">1744.63</div><div class="mu">unidades de costo</div></div>
+  </div>
+  <div class="slide-num">10 / 12</div>
+</div>
+
+<!-- ══ 11. CONCLUSIONES ══ -->
+<div class="slide l-full" style="position:relative;overflow:hidden">
+  <div class="bg-grid" style="opacity:.4"></div>
+  <div class="who" style="background:rgba(96,165,250,.15);border-color:rgba(96,165,250,.4);color:#60a5fa">🎙 Todos los integrantes</div>
+  <div class="eyebrow">Sección 5</div>
+  <div class="stitle">Conclusiones</div>
+  <div class="concl"><div class="concl-n">1</div><div class="concl-text">El método de Lagrange es una herramienta poderosa y precisa para resolver problemas de <strong>optimización con restricciones</strong> en Ingeniería de Sistemas.</div></div>
+  <div class="concl"><div class="concl-n">2</div><div class="concl-text">La solución óptima no es intuitiva: el <strong>54.55% de la carga</strong> va al servidor más eficiente, logrando un <span class="hl-red">ahorro del 18.17%</span> frente a la distribución uniforme.</div></div>
+  <div class="concl"><div class="concl-n">3</div><div class="concl-text">El multiplicador <strong>λ ≈ 130.91</strong> tiene interpretación práctica: es el <span class="hl-gold">costo marginal</span> por cada tarea adicional de demanda.</div></div>
+  <div class="concl"><div class="concl-n">4</div><div class="concl-text">Este método es la base de sistemas reales: <strong>NGINX, Kubernetes, AWS Auto Scaling</strong> y algoritmos de scheduling de sistemas operativos.</div></div>
+  <div class="concl"><div class="concl-n">5</div><div class="concl-text">El cálculo multivariable tiene <span class="hl-green">aplicación directa</span> en el ejercicio profesional del Ingeniero de Sistemas.</div></div>
+  <div class="slide-num">11 / 12</div>
+</div>
+
+<!-- ══ 12. CIERRE ══ -->
+<div class="slide l-center" style="position:relative;overflow:hidden">
+  <div class="bg-grid"></div>
+  <div class="decor-circle" style="width:500px;height:500px;background:radial-gradient(circle,rgba(233,69,96,.1),transparent 70%);top:-150px;right:-150px"></div>
+  <div class="decor-circle" style="width:300px;height:300px;background:radial-gradient(circle,rgba(15,52,96,.6),transparent 70%);bottom:-100px;left:-60px"></div>
+  <div class="cover-icon" style="font-size:26px">✓</div>
+  <div class="cover-eyebrow">Fin de la presentación</div>
+  <div class="cover-title" style="font-size:40px">¡Muchas Gracias!</div>
+  <div style="font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--light);background:rgba(15,52,96,.4);border:1px solid var(--border);padding:14px 28px;border-radius:12px;margin:18px 0;line-height:2">
+    min f = 2x₁²+3x₂²+x₃² &nbsp;·&nbsp; x₁+x₂+x₃ = 120<br>
+    <span style="color:var(--red)">λ* ≈ 130.91 &nbsp;·&nbsp; f* ≈ 7855.37 &nbsp;·&nbsp; Ahorro: 18.17%</span>
+  </div>
+  <div class="cover-chips">
+    <span class="chip red">Ingeniería de Sistemas</span>
+    <span class="chip">Cálculo Multivariable</span>
+    <span class="chip">2026</span>
+  </div>
+  <div class="slide-num">12 / 12</div>
+</div>
+
+</div><!-- /stage -->
+
+<script>
+let c=0;const sl=document.querySelectorAll('.slide'),t=sl.length;
+function go(n){
+  sl[c].classList.remove('active');
+  c=n;sl[c].classList.add('active');
+  document.getElementById('cnt').textContent=(c+1)+'/'+t;
+  document.getElementById('btnP').disabled=c===0;
+  document.getElementById('btnN').disabled=c===t-1;
+  document.getElementById('pf').style.width=((c+1)/t*100)+'%';
+}
+function next(){if(c<t-1)go(c+1)}
+function prev(){if(c>0)go(c-1)}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')next();if(e.key==='ArrowLeft')prev()});
+</script>
